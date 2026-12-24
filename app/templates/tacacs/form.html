@@ -3,6 +3,7 @@
 
 {% block content %}
   <form class="panel" method="post" action=".">
+    {{ csrf_field() }}
     {% block fields %}{% endblock %}
     <div class="form-actions">
       <button type="submit" class="btn btn-primary">Save</button>
@@ -11,4 +12,14 @@
       {% endif %}
     </div>
   </form>
+  <script>
+    function postAction(url, data) {
+      if (new URL(url, location.href).origin !== location.origin) return;
+      $.ajax({
+        method: 'POST', url, data,
+        headers: {'X-CSRFToken': document.getElementById('actions').elements.csrf_token.value}
+      }).done(() => location.reload())
+        .fail(() => alert('Request failed. Reload the page and try again.'));
+    }
+  </script>
 {% endblock %}

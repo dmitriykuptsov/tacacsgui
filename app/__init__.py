@@ -11,12 +11,14 @@ from datetime import datetime
 
 # Import SQLAlchemy
 from flask_sqlalchemy import SQLAlchemy
+from flask_wtf.csrf import CSRFProtect
 
 # Define the WSGI application object
 app = Flask(__name__, static_folder = 'templates/static')
 
 # Configurations
 app.config.from_object('config')
+CSRFProtect(app)
 
 # Define the database object which is imported
 # by modules and controllers

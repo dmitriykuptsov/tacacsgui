@@ -54,7 +54,7 @@ def configurations():
 def add_configuration():
 	if not session.get("user_id", None):
 		return redirect(url_for('auth.signin'))
-	if request.method == "GET":
+	if request.method != "POST":
 		return render_template("tacacs/add_configuration.html");
 	else:
 		configuration = Configuration();
@@ -67,7 +67,7 @@ def add_configuration():
 def edit_configuration():
 	if not session.get("user_id", None):
 		return redirect(url_for('auth.signin'))
-	if request.method == "GET":
+	if request.method != "POST":
 		try:
 			configuration = Configuration.query.filter_by(id=request.args.get("config_id", None)).one();
 			configuration_groups = ConfigurationGroups.query.filter_by(configuration_id = configuration.id) \
@@ -92,13 +92,13 @@ def edit_configuration():
 		db.session.commit();
 		return redirect(url_for("tac_plus.configurations"));
 
-@mod_tac_plus.route('/delete_configuration/', methods=['GET'])
+@mod_tac_plus.route('/delete_configuration/', methods=["POST"])
 def delete_configuration():
 	if not session.get("user_id", None):
 		return redirect(url_for('auth.signin'))
 
 	try:
-		configuration = Configuration.query.filter_by(id=request.args.get("config_id", None)).one();
+		configuration = Configuration.query.filter_by(id=request.form.get("config_id", None)).one();
 		db.session.delete(configuration)
 		db.session.commit();
 	except:
@@ -126,12 +126,12 @@ def commands():
 	commands = Command.query.all();
 	return render_template("tacacs/commands.html", commands = commands)
 
-@mod_tac_plus.route("/delete_command/", methods=["GET"])
+@mod_tac_plus.route("/delete_command/", methods=["POST"])
 def delete_command():
 	if not session.get("user_id", None):
 		return redirect(url_for('auth.signin'))
 	try:
-		command = Command.query.filter_by(id=request.args.get("command_id", "")).one();
+		command = Command.query.filter_by(id=request.form.get("command_id", "")).one();
 		if command:
 			db.session.delete(command);
 			db.session.commit();
@@ -143,7 +143,7 @@ def delete_command():
 def edit_command():
 	if not session.get("user_id", None):
 		return redirect(url_for('auth.signin'))
-	if request.method == "GET":
+	if request.method != "POST":
 		try:
 			command = Command.query.filter_by(id=request.args.get("command_id", "")).one();
 			return render_template("tacacs/edit_command.html", command=command)
@@ -170,7 +170,7 @@ def edit_command():
 def add_command():
 	if not session.get("user_id", None):
 		return redirect(url_for('auth.signin'))
-	if request.method == "GET":
+	if request.method != "POST":
 		return render_template("tacacs/add_command.html")
 	else:
 		command = Command();
@@ -188,7 +188,7 @@ def add_command():
 def add_group():
 	if not session.get("user_id", None):
 		return redirect(url_for('auth.signin'))
-	if request.method == "GET":
+	if request.method != "POST":
 		return render_template("tacacs/add_group.html")
 	else:
 		group = Group();
@@ -203,12 +203,12 @@ def add_group():
 		db.session.commit();
 		return redirect(url_for('tac_plus.groups'))
 
-@mod_tac_plus.route("/delete_group/", methods=["GET"])
+@mod_tac_plus.route("/delete_group/", methods=["POST"])
 def delete_group():
 	if not session.get("user_id", None):
 		return redirect(url_for('auth.signin'))
 	try:
-		group = Group.query.filter_by(id=request.args.get("group_id", "")).one();
+		group = Group.query.filter_by(id=request.form.get("group_id", "")).one();
 		if group:
 			db.session.delete(group);
 			db.session.commit();
@@ -216,14 +216,14 @@ def delete_group():
 		pass
 	return redirect(url_for('tac_plus.groups'))
 
-@mod_tac_plus.route("/add_command_to_group/", methods=["GET"])
+@mod_tac_plus.route("/add_command_to_group/", methods=["POST"])
 def add_command_to_group():
 	if not session.get("user_id", None):
 		return jsonify([]), 403;
 	found = False
 	try:
-		group_command = GroupCommands.query.filter_by(group_id = request.args.get("group_id", None), \
-			command_id = request.args.get("command_id", None)).all();
+		group_command = GroupCommands.query.filter_by(group_id = request.form.get("group_id", None), \
+			command_id = request.form.get("command_id", None)).all();
 		if len(group_command) > 0:
 			found = True;
 	except Exception as e:
@@ -231,20 +231,20 @@ def add_command_to_group():
 	if found:
 		return jsonify([]);
 	group_command = GroupCommands();
-	group_command.group_id = request.args.get("group_id", None)
-	group_command.command_id = request.args.get("command_id", None)
+	group_command.group_id = request.form.get("group_id", None)
+	group_command.command_id = request.form.get("command_id", None)
 	db.session.add(group_command)
 	db.session.commit();
 	return jsonify([]);
 
-@mod_tac_plus.route("/add_group_to_configuration/", methods=["GET"])
+@mod_tac_plus.route("/add_group_to_configuration/", methods=["POST"])
 def add_group_to_configuration():
 	if not session.get("user_id", None):
 		return jsonify([]), 403;
 	found = False
 	try:
-		group_configuration = ConfigurationGroups.query.filter_by(configuration_id = request.args.get("config_id", None), \
-			group_id = request.args.get("group_id", None)).all();
+		group_configuration = ConfigurationGroups.query.filter_by(configuration_id = request.form.get("config_id", None), \
+			group_id = request.form.get("group_id", None)).all();
 		if len(group_configuration) > 0:
 			found = True;
 	except Exception as e:
@@ -252,20 +252,20 @@ def add_group_to_configuration():
 	if found:
 		return jsonify([]);
 	group_configuration = ConfigurationGroups();
-	group_configuration.group_id = request.args.get("group_id", None)
-	group_configuration.configuration_id = request.args.get("config_id", None)
+	group_configuration.group_id = request.form.get("group_id", None)
+	group_configuration.configuration_id = request.form.get("config_id", None)
 	db.session.add(group_configuration)
 	db.session.commit();
 	return jsonify([]);
 
-@mod_tac_plus.route("/add_user_to_configuration/", methods=["GET"])
+@mod_tac_plus.route("/add_user_to_configuration/", methods=["POST"])
 def add_user_to_configuration():
 	if not session.get("user_id", None):
 		return jsonify([]), 403;
 	found = False
 	try:
-		user_configuration = ConfigurationUsers.query.filter_by(configuration_id = request.args.get("config_id", None), \
-			user_id = request.args.get("user_id", None)).all();
+		user_configuration = ConfigurationUsers.query.filter_by(configuration_id = request.form.get("config_id", None), \
+			user_id = request.form.get("user_id", None)).all();
 		if len(user_configuration) > 0:
 			found = True;
 	except Exception as e:
@@ -274,67 +274,51 @@ def add_user_to_configuration():
 	if found:
 		return jsonify([]);
 	user_configuration = ConfigurationUsers();
-	user_configuration.user_id = request.args.get("user_id", None)
-	user_configuration.configuration_id = request.args.get("config_id", None)
+	user_configuration.user_id = request.form.get("user_id", None)
+	user_configuration.configuration_id = request.form.get("config_id", None)
 	db.session.add(user_configuration);
 	db.session.commit();
 	return jsonify([]);
 
-@mod_tac_plus.route("/delete_command_from_group/", methods=["GET"])
+@mod_tac_plus.route("/delete_command_from_group/", methods=["POST"])
 def delete_command_from_group():
 	if not session.get("user_id", None):
 		return redirect(url_for('auth.signin'))
-	if not session.get("csrf_token", None):
-		return jsonify([]), 403;
-	#if request.args.get("csrf_token", None) != session["csrf_token"]:
-	#	return jsonify([]), 403;
-	group_command = GroupCommands.query.filter_by(group_id=request.args.get("group_id", ""), \
-		command_id=request.args.get("command_id", "")).one();
+	group_command = GroupCommands.query.filter_by(group_id=request.form.get("group_id", ""), \
+		command_id=request.form.get("command_id", "")).one();
 	if group_command:
 		db.session.delete(group_command);
 		db.session.commit();
-	return redirect(url_for('tac_plus.edit_group', group_id = request.args.get("group_id", "")))
+	return redirect(url_for('tac_plus.edit_group', group_id = request.form.get("group_id", "")))
 
-@mod_tac_plus.route("/delete_group_from_configuration/", methods=["GET"])
+@mod_tac_plus.route("/delete_group_from_configuration/", methods=["POST"])
 def delete_group_from_configuration():
 	if not session.get("user_id", None):
 		return redirect(url_for('auth.signin'))
-	if not session.get("csrf_token", None):
-		return jsonify([]), 403;
-	#if request.args.get("csrf_token", None) != session["csrf_token"]:
-	#	return jsonify([]), 403;
-	group_configuration = ConfigurationGroups.query.filter_by(group_id=request.args.get("group_id", ""), \
-		configuration_id=request.args.get("config_id", "")).one();
+	group_configuration = ConfigurationGroups.query.filter_by(group_id=request.form.get("group_id", ""), \
+		configuration_id=request.form.get("config_id", "")).one();
 	if group_configuration:
 		db.session.delete(group_configuration);
 		db.session.commit();
-	return redirect(url_for('tac_plus.edit_configuration', config_id = request.args.get("config_id", "")))
+	return redirect(url_for('tac_plus.edit_configuration', config_id = request.form.get("config_id", "")))
 
-@mod_tac_plus.route("/delete_user_from_configuration/", methods=["GET"])
+@mod_tac_plus.route("/delete_user_from_configuration/", methods=["POST"])
 def delete_user_from_configuration():
 	if not session.get("user_id", None):
 		return redirect(url_for('auth.signin'))
-	if not session.get("csrf_token", None):
-		return jsonify([]), 403;
-	#if request.args.get("csrf_token", None) != session["csrf_token"]:
-	#	return jsonify([]), 403;
-	user_configuration = ConfigurationUsers.query.filter_by(user_id=request.args.get("user_id", ""), \
-		configuration_id=request.args.get("config_id", "")).one();
+	user_configuration = ConfigurationUsers.query.filter_by(user_id=request.form.get("user_id", ""), \
+		configuration_id=request.form.get("config_id", "")).one();
 	if user_configuration:
 		db.session.delete(user_configuration);
 		db.session.commit();
-	return redirect(url_for('tac_plus.edit_configuration', config_id = request.args.get("config_id", "")))
+	return redirect(url_for('tac_plus.edit_configuration', config_id = request.form.get("config_id", "")))
 
-@mod_tac_plus.route("/add_group_to_user/", methods=["GET"])
+@mod_tac_plus.route("/add_group_to_user/", methods=["POST"])
 def add_group_to_user():
 	if not session.get("user_id", None):
 		return jsonify([]), 403;
-	if not session.get("csrf_token", None):
-		return jsonify([]), 403;
-	#if request.args.get("csrf_token", None) != session["csrf_token"]:
-	#	return jsonify([]), 403;
-	user_id = request.args.get("user_id", type=int)
-	group_id = request.args.get("group_id", type=int)
+	user_id = request.form.get("user_id", type=int)
+	group_id = request.form.get("group_id", type=int)
 	if user_id is None or group_id is None:
 		return jsonify([]), 400
 
@@ -347,12 +331,12 @@ def add_group_to_user():
 	db.session.commit()
 	return jsonify([])
 
-@mod_tac_plus.route("/delete_group_from_user/", methods=["GET"])
+@mod_tac_plus.route("/delete_group_from_user/", methods=["POST"])
 def delete_group_from_user():
 	if not session.get("user_id", None):
 		return redirect(url_for('auth.signin'))
-	user_id = request.args.get("user_id", type=int)
-	group_id = request.args.get("group_id", type=int)
+	user_id = request.form.get("user_id", type=int)
+	group_id = request.form.get("group_id", type=int)
 	if user_id is None or group_id is None:
 		return redirect(url_for('tac_plus.users'))
 
@@ -365,7 +349,7 @@ def delete_group_from_user():
 def add_user():
 	if not session.get("user_id", None):
 		return redirect(url_for('auth.signin'))
-	if request.method == "GET":
+	if request.method != "POST":
 		return render_template("tacacs/add_user.html")
 	else:
 		user = TacacsUser();
@@ -375,20 +359,20 @@ def add_user():
 		db.session.commit();
 		return redirect(url_for('tac_plus.users'))
 
-@mod_tac_plus.route("/delete_user/", methods=["GET"])
+@mod_tac_plus.route("/delete_user/", methods=["POST"])
 def delete_user():
 	if not session.get("user_id", None):
 		return redirect(url_for('auth.signin'))
 	try:
-		user_configurations = ConfigurationUsers.query.filter_by(user_id=request.args.get("user_id", "")).all();
+		user_configurations = ConfigurationUsers.query.filter_by(user_id=request.form.get("user_id", "")).all();
 		for user_configuration in user_configurations:
 			db.session.delete(user_configuration);
 			db.session.commit();
-		user_groups = TacacsUserGroups.query.filter_by(user_id=request.args.get("user_id", "")).all();
+		user_groups = TacacsUserGroups.query.filter_by(user_id=request.form.get("user_id", "")).all();
 		for user_group in user_groups:
 			db.session.delete(user_group)
 			db.session.commit();
-		user = TacacsUser.query.filter_by(id=request.args.get("user_id", "")).one();
+		user = TacacsUser.query.filter_by(id=request.form.get("user_id", "")).one();
 		if user:
 			db.session.delete(user);
 			db.session.commit();
@@ -396,7 +380,7 @@ def delete_user():
 		pass
 	return redirect(url_for('tac_plus.users'));
 
-@mod_tac_plus.route("/groups_json/", methods=["GET", "POST"])
+@mod_tac_plus.route("/groups_json/", methods=["GET"])
 def groups_json():
 	if not session.get("user_id", None):
 		return jsonify({}), 403;
@@ -433,7 +417,7 @@ def users_json():
 def edit_user():
 	if not session.get("user_id", None):
 		return redirect(url_for('auth.signin'))
-	if request.method == "GET":
+	if request.method != "POST":
 		try:
 			user = TacacsUser.query.filter_by(id=request.args.get("user_id", "")).one();
 			acls = UserACL.query.filter_by(user_id=user.id).all()
@@ -453,7 +437,7 @@ def edit_user():
 			return redirect(url_for('tac_plus.users'))
 		return redirect(url_for('tac_plus.users'))
 
-@mod_tac_plus.route("/commands_json/", methods=["GET", "POST"])
+@mod_tac_plus.route("/commands_json/", methods=["GET"])
 def commands_json():
 	if not session.get("user_id", None):
 		return jsonify({}), 403;
@@ -471,16 +455,16 @@ def commands_json():
 	except:
 		return jsonify([])
 
-@mod_tac_plus.route("/add_acl_to_group/", methods=["GET"])
+@mod_tac_plus.route("/add_acl_to_group/", methods=["POST"])
 def add_acl_to_group():
 	if not session.get("user_id", None):
 		return jsonify({}), 403;
 	try:
 		acl = GroupACL()
-		acl.access = request.args.get("access", "")
-		acl.group_id = request.args.get("group_id", "")
-		acl.ip = request.args.get("ip", "")
-		acl.mask = request.args.get("mask", "")
+		acl.access = request.form.get("access", "")
+		acl.group_id = request.form.get("group_id", "")
+		acl.ip = request.form.get("ip", "")
+		acl.mask = request.form.get("mask", "")
 		db.session.add(acl)
 		db.session.commit();
 		return jsonify({});
@@ -488,29 +472,29 @@ def add_acl_to_group():
 		print(e)
 		return jsonify({})
 
-@mod_tac_plus.route("/delete_acl_from_group/", methods=["GET", "POST"])
+@mod_tac_plus.route("/delete_acl_from_group/", methods=["POST"])
 def delete_acl_from_group():
 	if not session.get("user_id", None):
 		return jsonify({}), 403;
 	try:
-		acl = GroupACL.query.filter_by(group_id = request.args.get("group_id", ""), \
-								 id = request.args.get("acl_id", "")).first()
+		acl = GroupACL.query.filter_by(group_id = request.form.get("group_id", ""), \
+								 id = request.form.get("acl_id", "")).first()
 		db.session.delete(acl)
 		db.session.commit();
 		return jsonify({});
 	except:
 		return jsonify({})
 
-@mod_tac_plus.route("/add_acl_to_user/", methods=["GET"])
+@mod_tac_plus.route("/add_acl_to_user/", methods=["POST"])
 def add_acl_to_user():
 	if not session.get("user_id", None):
 		return jsonify({}), 403;
 	try:
 		acl = UserACL()
-		acl.access = request.args.get("access", "")
-		acl.user_id = request.args.get("user_id", "")
-		acl.ip = request.args.get("ip", "")
-		acl.mask = request.args.get("mask", "")
+		acl.access = request.form.get("access", "")
+		acl.user_id = request.form.get("user_id", "")
+		acl.ip = request.form.get("ip", "")
+		acl.mask = request.form.get("mask", "")
 		db.session.add(acl)
 		db.session.commit();
 		return jsonify({});
@@ -518,13 +502,13 @@ def add_acl_to_user():
 		print(e)
 		return jsonify({})
 
-@mod_tac_plus.route("/delete_acl_from_user/", methods=["GET", "POST"])
+@mod_tac_plus.route("/delete_acl_from_user/", methods=["POST"])
 def delete_acl_from_user():
 	if not session.get("user_id", None):
 		return jsonify({}), 403;
 	try:
-		acl = UserACL.query.filter_by(user_id = request.args.get("user_id", ""), \
-								 id = request.args.get("acl_id", "")).first()
+		acl = UserACL.query.filter_by(user_id = request.form.get("user_id", ""), \
+								 id = request.form.get("acl_id", "")).first()
 		db.session.delete(acl)
 		db.session.commit();
 		return jsonify({});
@@ -535,7 +519,7 @@ def delete_acl_from_user():
 def edit_group():
 	if not session.get("user_id", None):
 		return redirect(url_for('auth.signin'))
-	if request.method == "GET":
+	if request.method != "POST":
 		try:
 			group = Group.query.filter_by(id=request.args.get("group_id", "")).one();
 			group_commands = GroupCommands.query.filter_by(group_id = group.id) \
@@ -577,15 +561,17 @@ def edit_group():
 def system():
 	if not session.get("user_id", None):
 		return redirect(url_for('auth.signin'))
-	if request.method == "GET":
-		system = System.query.filter().first();
-		if not system:
-			system = System();
-			db.session.add(system);
-			db.session.commit();
-		return render_template("tacacs/system.html", system=system);
+	if request.method != "POST":
+		system = System.query.first()
+		if system is None:
+			system = {c.name: c.default.arg for c in System.__table__.columns if c.default and c.default.is_scalar}
+		return render_template("tacacs/system.html", system=system)
 	else:
-		system = System.query.filter_by(id=request.form.get("system_id", "")).one();
+		if not request.form.get("system_id") and System.query.first() is None:
+			system = System()
+			db.session.add(system)
+		else:
+			system = System.query.filter_by(id=request.form.get("system_id", type=int)).first_or_404()
 		system.log_files_path = request.form.get("log_files_path", "/var/log/tac_plus/");
 		system.cfg_file_path = request.form.get("cfg_file_path", "/usr/local/etc/tac_plus.cfg");
 		system.port_number = int(request.form.get("port_number", 49))
@@ -596,11 +582,11 @@ def system():
 		db.session.commit();
 		return render_template("tacacs/system.html", system=system);
 
-@mod_tac_plus.route("/verify_configuration/", methods=["GET"])
+@mod_tac_plus.route("/verify_configuration/", methods=["POST"])
 def verify_configuration():
 	if not session.get("user_id", None):
 		return redirect(url_for('auth.signin'))
-	configuration_id = request.args.get("config_id", "")
+	configuration_id = request.form.get("config_id", "")
 	if not re.match("[1-9]{1}[0-9]*", configuration_id):
 		return redirect(url_for("tac_plus.configurations"));
 	system = System.query.first();
@@ -663,11 +649,11 @@ def verify_configuration():
 	os.remove(temporary_configuration_file);
 	return redirect(url_for("tac_plus.configurations", status = status));
 
-@mod_tac_plus.route("/deploy_configuration/", methods=["GET"])
+@mod_tac_plus.route("/deploy_configuration/", methods=["POST"])
 def deploy_configuration_route():
 	if not session.get("user_id", None):
 		return redirect(url_for('auth.signin'))
-	configuration_id = request.args.get("config_id", "")
+	configuration_id = request.form.get("config_id", "")
 	if not re.match("[1-9]{1}[0-9]*", configuration_id):
 		return redirect(url_for("tac_plus.configurations"));
 	configurations = Configuration.query.all();

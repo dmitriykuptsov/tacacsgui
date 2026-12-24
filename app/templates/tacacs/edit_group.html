@@ -2,6 +2,10 @@
 {% set title = 'Edit group' %}
 {% set section = 'groups' %}
 
+{% block action_fields %}
+  <input type="hidden" name="group_id" value="{{ group.id }}">
+{% endblock %}
+
 {% block scripts %}
     <script src="{{ url_for('static', filename='js/jquery-3.6.0.min.js') }}"></script>
     <script>
@@ -12,12 +16,9 @@
             $("#cmd").val(commands_all[i]["name"]);
             $("#command_id").val(command_id);
             $("#commands_to_add").css("display", "none");
-            $.getJSON("/tac_plus/add_command_to_group/", {
+            postAction("/tac_plus/add_command_to_group/", {
               command_id: $("#command_id").val(),
               group_id: $("#group_id").val()
-            })
-            .done(function(data) {
-              location.reload();
             });
           }
         }
@@ -69,24 +70,18 @@
         if ($("#acl_access").val() == "") {
           return;
         }
-        $.getJSON("/tac_plus/add_acl_to_group/", {
+        postAction("/tac_plus/add_acl_to_group/", {
           ip: $("#acl_ip").val(),
           mask: $("#acl_mask").val(),
           access: $("#acl_access").val(),
           group_id: group_id
-        })
-        .done(function() {
-          location.reload()
         });
       }
 
       function delete_acl(acl_id, group_id) {
-        $.getJSON("/tac_plus/delete_acl_from_group/", {
+        postAction("/tac_plus/delete_acl_from_group/", {
           acl_id: acl_id,
           group_id: group_id
-        })
-        .done(function() {
-          location.reload()
         });
       }
     </script>
@@ -105,7 +100,7 @@
         <tr>
           <td>{{ command.name }}</td>
           <td><code>{{ command.permit_regex or '—' }}</code></td>
-          <td><a class="delete" href="{{ url_for('tac_plus.delete_command_from_group', command_id=command.id, group_id=group.id) }}">Remove</a></td>
+          <td>{{ action('Remove', 'tac_plus.delete_command_from_group', 'command_id', command.id, 'delete') }}</td>
         </tr>
       {% else %}
         <tr><td colspan="3">No commands assigned</td></tr>

@@ -15,13 +15,5 @@ DATABASE_CONNECT_OPTIONS = {}
 # operations using the other.
 THREADS_PER_PAGE = 2
 
-# Enable protection agains *Cross-site Request Forgery (CSRF)*
-CSRF_ENABLED     = True
-
-# Use a secure, unique and absolutely secret key for
-# signing the data.
-CSRF_SESSION_KEY = "ItCishyonCusOvroquofsEmmadGoaFuo"
-
-# Secret key for signing cookies
-SECRET_KEY = "knavMecNovKilNovmujchajwywoawdUk"
-
+# Set TACACSGUI_SECRET_KEY to share sessions across non-Docker workers and restarts.
+SECRET_KEY = os.environ.get("TACACSGUI_SECRET_KEY") or os.urandom(32)

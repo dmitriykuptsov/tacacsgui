@@ -7,16 +7,6 @@ from datetime import datetime
 def encrypt_password(password):
 	return crypt.crypt(password, crypt.mksalt(crypt.METHOD_MD5))
 
-def csrf_token():
-	return secrets.token_hex(nbytes=16)
-
-def is_valid_session(session, token):
-	if not session.get("scrf_token", None):
-		return False
-	if session.get("scrf_token", None) != token:
-		return False
-	return True;
-
 def check_password(password_hash, salt, password):
 	m = hashlib.sha256()
 	m.update(password + salt)

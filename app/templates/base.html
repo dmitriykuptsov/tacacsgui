@@ -6,6 +6,15 @@
   <span class="brand"><img src="{{ url_for('static', filename='mark.svg') }}" alt="">TACACS<span>+</span></span>
 {%- endmacro %}
 
+{% macro csrf_field() -%}
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{% macro action(label, endpoint, name, value, style='action-link') -%}
+  <button type="submit" form="actions" formaction="{{ url_for(endpoint) }}"
+          class="{{ style }}" name="{{ name }}" value="{{ value }}">{{ label }}</button>
+{%- endmacro %}
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -19,6 +28,11 @@
 </head>
 <body class="{{ 'console' if section else 'auth' }}">
   {% if section %}
+    {# Keep row actions separate from the editable fields and the Save button. #}
+    <form id="actions" method="post" hidden>
+      {{ csrf_field() }}
+      {% block action_fields %}{% endblock %}
+    </form>
     <header class="topbar">
       <div class="wrap">
         <a class="home" href="{{ url_for('tac_plus.configurations') }}">{{ brand() }}</a>
@@ -34,7 +48,7 @@
             <a href="{{ url_for(endpoint) }}"{% if section == key %} aria-current="page"{% endif %}>{{ label }}</a>
           {% endfor %}
         </nav>
-        <a class="logout" href="{{ url_for('auth.logout') }}">{{ icon('logout') }} Sign out</a>
+        <button class="logout" form="actions" formaction="{{ url_for('auth.logout') }}">{{ icon('logout') }} Sign out</button>
       </div>
     </header>
   {% endif %}

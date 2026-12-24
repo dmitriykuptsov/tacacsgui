@@ -16,8 +16,9 @@ body {
 h1, h2, p { margin: 0; }
 h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -.035em; }
 h2 { font-size: 1.1rem; font-weight: 650; letter-spacing: -.02em; }
-a, .delete { color: var(--blue); font-weight: 550; text-decoration: none; }
-a:hover, .delete:hover { text-decoration: underline; }
+.logout, .action-link { background: transparent; border: 0; padding: 0; }
+a, .delete, .action-link { color: var(--blue); font-weight: 550; text-decoration: none; }
+a:hover, .delete:hover, .action-link:hover { text-decoration: underline; }
 a:focus-visible, button:focus-visible { outline: 3px solid #83adff; outline-offset: 3px; }
 .icon {
   width: 18px;
@@ -57,8 +58,8 @@ main.wrap { padding-block: 44px 64px; }
 .brand img { width: 34px; margin-right: 10px; }
 .brand span { color: #78a6ff; }
 .topbar { background: #10213c; }
-.topbar a { color: #ccd6e7; }
-.topbar a:hover, .topbar .home { color: white; text-decoration: none; }
+.topbar a, .logout { color: #ccd6e7; }
+.topbar a:hover, .topbar .home, .logout:hover { color: white; text-decoration: none; }
 .topbar nav {
   display: flex;
   align-self: stretch;
@@ -106,7 +107,7 @@ code { color: #394a65; font-size: .95em; }
 }
 .record-name .icon { color: #627a9d; }
 .actions { justify-content: flex-end; gap: 20px; white-space: nowrap; }
-.actions a { padding-block: 4px; }
+.actions a, .actions button { padding-block: 4px; }
 .delete { border: 0; padding: 0; background: transparent; color: var(--red); }
 .delete:hover { color: #942239; }
 .actions .delete { padding-left: 20px; border-left: 1px solid var(--line); }

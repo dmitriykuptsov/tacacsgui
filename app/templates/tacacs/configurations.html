@@ -14,9 +14,9 @@
 {% endblock %}
 {% block actions %}
   <a href="{{ url_for('tac_plus.edit_configuration', config_id=item.id) }}">Edit</a>
-  <a href="{{ url_for('tac_plus.verify_configuration', config_id=item.id) }}">Build and verify</a>
-  <a href="{{ url_for('tac_plus.deploy_configuration_route', config_id=item.id) }}">Deploy</a>
-  <a class="delete" href="{{ url_for('tac_plus.delete_configuration', config_id=item.id) }}">Delete</a>
+  {{ action('Build and verify', 'tac_plus.verify_configuration', 'config_id', item.id) }}
+  {{ action('Deploy', 'tac_plus.deploy_configuration_route', 'config_id', item.id) }}
+  {{ action('Delete', 'tac_plus.delete_configuration', 'config_id', item.id, 'delete') }}
 {% endblock %}
 {% block hint %}
   Set the authentication key in <a href="{{ url_for('tac_plus.system') }}">System</a> before deploying your first configuration.

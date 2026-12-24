@@ -15,9 +15,6 @@ from app.auth.models import User
 # Import tacacs users
 from app.tacacs.models import TacacsUser
 
-# Secrets
-import secrets
-
 # Password encryption routines
 import crypt
 
@@ -37,14 +34,14 @@ def signin():
     if request.method == "POST":
         user = User.query.filter_by(username=request.form.get("username", None)).first()
         if user and check_password(user.password, user.salt.encode("UTF-8"), request.form.get("password", "").encode("UTF-8")):
+            session.clear()
             session["user_id"] = user.id
-            session["csrf_token"] = secrets.token_hex(nbytes=16)
             flash('Welcome %s' % user.username)
             return redirect(url_for('tac_plus.configurations'))
         error = 'Wrong username or password'
     return render_template("auth/signin.html", error=error)
 
-@mod_auth.route("/logout/", methods=["GET"])
+@mod_auth.route("/logout/", methods=["POST"])
 def logout():
     session.clear();
     return redirect(url_for('auth.signin'))

@@ -26,10 +26,11 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
         perl libauthen-pam-perl libio-pty-perl libnet-ldap-perl libnet-ssleay-perl \
         libc-ares2 libcurl4 libldap-2.5-0 libpam-runtime libpcre2-8-0 libradcli4 \
         libsctp1 libssl3 zlib1g procps psmisc \
-        python3-apscheduler python3-flask python3-flask-sqlalchemy python3-mysqldb \
+        python3-apscheduler python3-flask python3-flask-sqlalchemy python3-flaskext.wtf python3-mysqldb \
     && rm -rf /var/lib/apt/lists/* \
     && (id mysql >/dev/null 2>&1 || useradd --system --home-dir /var/lib/mysql --shell /usr/sbin/nologin mysql) \
     && test -f /usr/lib/mysql/plugin/auth_socket.so \
+    && python3 -c "from flask_wtf.csrf import CSRFProtect, CSRFError" \
     && command -v shasum && command -v killall
 COPY --from=tacacs /usr/local/ /usr/local/
 COPY --from=tacacs --chmod=0755 /build/tac_plus/extra/etc_init.d_tac_plus /etc/init.d/tac_plus

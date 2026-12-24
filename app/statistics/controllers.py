@@ -23,11 +23,10 @@ mod_tac_plus_statistiscs = Blueprint('tac_plus_statistics', __name__)
 def statistics():
 	if not session.get("user_id", None):
 		return redirect(url_for('auth.signin'))
-	if request.method == "GET":
+	if request.method in ("GET", "HEAD"):
 		system = System.query.filter().first();
 		if not system:
 			system = System();
-			db.session.commit();
 		auth_data = {
 			"success": 0,
 			"failure": 0

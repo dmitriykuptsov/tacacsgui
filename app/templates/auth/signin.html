@@ -4,6 +4,7 @@
 {% block content %}
   <p class="intro">Use your administrator account to continue.</p>
   <form method="post" action=".">
+    {{ csrf_field() }}
     <div class="form-group">
       <label for="username">Username</label>
       <div class="field-icon">

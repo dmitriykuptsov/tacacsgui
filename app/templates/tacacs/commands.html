@@ -12,5 +12,5 @@
 {% endblock %}
 {% block actions %}
   <a href="{{ url_for('tac_plus.edit_command', command_id=item.id) }}">Edit</a>
-  <a class="delete" href="{{ url_for('tac_plus.delete_command', command_id=item.id) }}">Delete</a>
+  {{ action('Delete', 'tac_plus.delete_command', 'command_id', item.id, 'delete') }}
 {% endblock %}

@@ -2,6 +2,10 @@
 {% set title = 'Edit configuration' %}
 {% set section = 'configurations' %}
 
+{% block action_fields %}
+  <input type="hidden" name="config_id" value="{{ configuration.id }}">
+{% endblock %}
+
 {% block scripts %}
     <script src="{{ url_for('static', filename='js/jquery-3.6.0.min.js') }}"></script>
     <script>
@@ -12,12 +16,9 @@
             $("#group").val(groups_all[i]["name"]);
             $("#group_id").val(group_id);
             $("#groups_to_add").css("display", "none");
-            $.getJSON("/tac_plus/add_group_to_configuration/", {
+            postAction("/tac_plus/add_group_to_configuration/", {
               config_id: $("#configuration_id").val(),
               group_id: group_id
-            })
-            .done(function(data) {
-              location.reload();
             });
           }
         }
@@ -57,12 +58,9 @@
             $("#user").val(users_all[i]["name"]);
             $("#user_id").val(user_id);
             $("#users_to_add").css("display", "none");
-            $.getJSON("/tac_plus/add_user_to_configuration/", {
+            postAction("/tac_plus/add_user_to_configuration/", {
               config_id: $("#configuration_id").val(),
               user_id: user_id
-            })
-            .done(function(data) {
-              location.reload();
             });
           }
         }
@@ -110,7 +108,7 @@
       {% for group in groups %}
         <tr>
           <td>{{ group.name }}</td>
-          <td><a class="delete" href="{{ url_for('tac_plus.delete_group_from_configuration', group_id=group.id, config_id=configuration.id) }}">Remove</a></td>
+          <td>{{ action('Remove', 'tac_plus.delete_group_from_configuration', 'group_id', group.id, 'delete') }}</td>
         </tr>
       {% else %}
         <tr><td colspan="2">No groups assigned</td></tr>
@@ -129,7 +127,7 @@
       {% for user in users %}
         <tr>
           <td>{{ user.name }}</td>
-          <td><a class="delete" href="{{ url_for('tac_plus.delete_user_from_configuration', user_id=user.id, config_id=configuration.id) }}">Remove</a></td>
+          <td>{{ action('Remove', 'tac_plus.delete_user_from_configuration', 'user_id', user.id, 'delete') }}</td>
         </tr>
       {% else %}
         <tr><td colspan="2">No users assigned</td></tr>
