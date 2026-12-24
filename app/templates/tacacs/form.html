@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block layout %}editor{% endblock %}
+
+{% block content %}
+  <form class="panel" method="post" action=".">
+    {% block fields %}{% endblock %}
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save</button>
+      {% if section != 'system' %}
+        <a href="{{ url_for('tac_plus.' ~ section) }}">Back to {{ section }}</a>
+      {% endif %}
+    </div>
+  </form>
+{% endblock %}

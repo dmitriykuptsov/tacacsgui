@@ -1,11 +1,9 @@
-<html>
-  <head>
-    <title>TACACS+ configuration and monitoring utility</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+{% extends "tacacs/form.html" %}
+{% set title = 'Edit user' %}
+{% set section = 'users' %}
+
+{% block scripts %}
     <script src="{{ url_for('static', filename='js/jquery-3.6.0.min.js') }}"></script>
-  </head>
-  <body>
     <script>
       var groups_all = [];
       function select_group(group_id) {
@@ -19,9 +17,9 @@
               group_id: $("#group_id").val()
             })
             .done(function(data) {
-              location.reload(); 
+              location.reload();
             });
-            
+
           }
         }
         return false;
@@ -29,18 +27,22 @@
       function search_groups() {
         if ($("#group").val() == "") {
           $("#groups").css("display", "none");
+          return;
         }
         $.getJSON("/tac_plus/groups_json/", {
           group: $("#group").val()
         })
         .done(function(groups) {
           groups_all = groups;
-          var html = "<table class='table table-dark'><thead><tr><td>Action</td><td>Group name</td></tr></thead><tbody>"
+          var html = "<table><thead><tr><th>Action</th><th>Group name</th></tr></thead><tbody>";
+          if (!groups.length) {
+            html += "<tr><td colspan='2'>No matching groups</td></tr>";
+          }
           $.each(groups, function(i, group) {
             html += "<tr><td>";
             html += "<a href='' onclick='select_group(" + group["id"] + "); event.preventDefault()'>Add</a>";
             html += "</td><td>"
-            html += group["name"]
+            html += $("<span>").text(group["name"]).html();
             html += "</td></tr>";
           });
           html += "</tbody></table>";
@@ -72,7 +74,7 @@
         })
         .done(function() {
           location.reload()
-        }); 
+        });
       }
 
       function delete_acl(acl_id, user_id) {
@@ -85,147 +87,37 @@
         });
       }
     </script>
-    <div class="header">
-      <div class="link"><a href="/tac_plus/configurations/">Configurations</a></div>
-      <div class="link"><a href="/tac_plus/users/">Users</a></div>
-      <div class="link"><a href="/tac_plus/groups/">Groups</a></div>
-      <div class="link"><a href="/tac_plus/commands/">Commands</a></div>
-      <div class="link"><a href="/tac_plus/system/">System</a></div>
-      <div class="link"><a href="/statistics/">Statistics</a></div>
-      <div class="link"><a href="/auth/logout/">Logout</a></div>
-    </div>
-    <div class="row">
-      <div class="col-1"></div>
-      <div class="col-10">
-        <form method="POST" action="." accept-charset="UTF-8">
-          <div class="form-group">
-            <input type="hidden" class="form-control" id="user_id" name="user_id" value="{{user.id}}">
-          </div>
-          <div class="form-group">
-            <label for="user_name">Username</label>
-            <input type="text" class="form-control" id="user_name" name="user_name" placeholder="Username" value="{{user.name}}">
-          </div>
-          <div class="form-group">
-            <label for="password">Encrypted password</label>
-            <input type="text" class="form-control" id="password" name="password" placeholder="Password" value="{{user.password}}">
-          </div>
-          <div class="form-group">
-            <label for="user_groups">Groups added to user</label>
-            <div id="user_groups" class="form-group">
-              <table class="table table-dark table-striped">
-                <thead>
-                  <tr>
-                    <td>Group name</td>
-                    <td>Action</td>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for group in groups %}
-                    <tr>
-                      <td>{{ group.name }}</td>
-                      <td><a href="/tac_plus/delete_group_from_user/?user_id={{ user.id }}&group_id={{group.id}}">Delete</a></td>
-                    </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-            </div>
-          </div>
-          <div class="form-group">
-            <label for="group">Group to add</label>
-            <input type="text" class="form-control" id="group" name="group" autocomplete="off" placeholder="Type the group" onkeypress="search_groups()">
-            <div id="groups">
-            </div>
-          </div>
-          <div class="form-group">
-            <label for="acls">ACL for the user</label>
-            <div id="commands" class="form-group">
-              <table class="table table-dark table-striped">
-                <thead>
-                  <tr>
-                    <td>IP/mask</td>
-                    <td>Permission</td>
-                    <td>Action</td>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for acl in acls %}
-                    <tr>
-                      <td>{{ acl.ip }}/{{ acl.mask }}</td>
-                      <td>{{ acl.access }}</td>
-                      <td><a href="#" onclick="delete_acl({{acl.id}}, {{user.id}})">Delete</a></td>
-                    </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-            </div>
-          </div>
-          <div class="form-group">
-            
-            <label for="acl_ip">ACL to add</label>
-            <table class="table table-dark table-striped">
-              <tr>
-                <td width="30%">
-                  <label for="acl_ip">IP</label>
-                  <input type="text" class="form-control" id="acl_ip" name="mask" autocomplete="off" placeholder="Type IP address"></td>
-                <td width="30%">
-                  <label for="acl_mask">Mask</label>
-                  <select class="form-control" id="acl_mask" name="acl_mask">
-                    <option value="0">0</option>
-                    <option value="1">1</option>
-                    <option value="2">2</option>
-                    <option value="3">3</option>
-                    <option value="4">4</option>
-                    <option value="5">5</option>
-                    <option value="6">6</option>
-                    <option value="7">7</option>
-                    <option value="8">8</option>
-                    <option value="9">9</option>
-                    <option value="10">10</option>
-                    <option value="11">11</option>
-                    <option value="12">12</option>
-                    <option value="13">13</option>
-                    <option value="14">14</option>
-                    <option value="15">15</option>
-                    <option value="16">16</option>
-                    <option value="17">17</option>
-                    <option value="18">18</option>
-                    <option value="19">19</option>
-                    <option value="20">20</option>
-                    <option value="21">21</option>
-                    <option value="22">22</option>
-                    <option value="23">23</option>
-                    <option value="24">24</option>
-                    <option value="25">25</option>
-                    <option value="26">26</option>
-                    <option value="27">27</option>
-                    <option value="28">28</option>
-                    <option value="29">29</option>
-                    <option value="30">30</option>
-                    <option value="31">31</option>
-                    <option value="32">32</option>
-                  </select>
-                </td>
-                <td width="30%">
-                  <label for="acl_access">ACL access</label>
-                  <select class="form-control" id="acl_access" name="acl_access">
-                    <option value="allow">allow</option>
-                    <option value="deny">deny</option>
-                  <select>
-                </td>
-                <td>
-                  <br/>
-                  <button class="btn btn-primary form-control" type="button" onclick="add_acl({{ user.id }})">Add ACL</button>
-                </td>
-              </tr>
-            </table>
-          </div>
-          <div class="form-group">
-            <input type="hidden" class="form-control" id="group_id" name="group_id">
-          </div>
-          <button type="submit" class="btn btn-primary form-control">Update</button>
-        </form>
-      </div>
-      <div class="col-1"></div>
-    </div>
-  </body>
-</html>
+{% endblock %}
+
+{% block fields %}
+  <input type="hidden" id="user_id" name="user_id" value="{{ user.id }}">
+  <input type="hidden" id="group_id" name="group_id">
+  <div class="form-group">
+    <label for="user_name">Username</label>
+    <input class="form-control" id="user_name" name="user_name" value="{{ user.name }}">
+  </div>
+  <div class="form-group">
+    <label for="password">Encrypted password</label>
+    <input class="form-control" id="password" name="password" value="{{ user.password }}">
+  </div>
+  <h2>Group membership</h2>
+  <table id="user_groups">
+    <thead><tr><th>Group name</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for group in groups %}
+        <tr>
+          <td>{{ group.name }}</td>
+          <td><a class="delete" href="{{ url_for('tac_plus.delete_group_from_user', user_id=user.id, group_id=group.id) }}">Remove</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="2">No groups assigned</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="form-group">
+    <label for="group">Add group</label>
+    <input class="form-control" id="group" name="group" autocomplete="off" placeholder="Search by group name" oninput="search_groups()">
+    <div class="matches" aria-live="polite" id="groups"></div>
+  </div>
+  {% with owner = user %}{% include 'tacacs/_acl.html' %}{% endwith %}
+{% endblock %}

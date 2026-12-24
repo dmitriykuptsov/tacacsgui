@@ -1,0 +1,16 @@
+<div class="form-group">
+  <label for="command_name">Command name</label>
+  <input class="form-control" id="command_name" name="command_name" value="{{ command.name if command }}">
+</div>
+{% for policy in ['permit', 'deny'] %}
+  <div class="field-row">
+    <div class="form-group">
+      <label for="{{ policy }}_regex">{{ policy|capitalize }} regex</label>
+      <input class="form-control" id="{{ policy }}_regex" name="{{ policy }}_regex" value="{{ command[policy ~ '_regex'] if command }}">
+    </div>
+    <div class="form-group">
+      <label for="{{ policy }}_message">{{ policy|capitalize }} message</label>
+      <input class="form-control" id="{{ policy }}_message" name="{{ policy }}_message" value="{{ command[policy ~ '_message'] if command }}">
+    </div>
+  </div>
+{% endfor %}

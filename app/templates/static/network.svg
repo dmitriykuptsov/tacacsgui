@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 560" fill="none">
+  <defs>
+    <g id="node">
+      <circle r="12" fill="#3677ed" opacity=".08"/>
+      <circle r="5" fill="#f5f8ff" stroke="#81a9ec" stroke-width="1.5"/>
+      <circle r="2" fill="#3677ed"/>
+    </g>
+    <g id="links">
+      <g stroke="#bdd3f7" stroke-width="1.25" stroke-linejoin="round">
+        <path d="M0 190h204l64 64H720M190 126h123l90 90H720M0 318h126l32-32H720"/>
+        <path d="M96 382h184l-64 64H0m280-64 64-64H720M342 414l60-60H720"/>
+        <path opacity=".65" d="M0 126h80l64 64M268 254l-50-50M403 216l-2-2V92l-40-40M280 382v52l74 74"/>
+      </g>
+      <use href="#node" x="190" y="126"/>
+      <use href="#node" x="342" y="414"/>
+      <use href="#node" x="158" y="286"/>
+      <use href="#node" x="403" y="216"/>
+      <g fill="#aac6ef">
+        <circle cx="268" cy="254" r="4"/><circle cx="218" cy="204" r="3"/>
+        <circle cx="96" cy="382" r="3"/><circle cx="280" cy="382" r="4"/>
+        <circle cx="361" cy="52" r="3"/><circle cx="354" cy="508" r="3"/>
+      </g>
+    </g>
+  </defs>
+  <use href="#links"/>
+  <use href="#links" transform="rotate(180 720 280)"/>
+</svg>

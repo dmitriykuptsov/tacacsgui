@@ -1,0 +1,53 @@
+{% macro icon(name) -%}
+  <svg class="icon" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#{{ name }}"/></svg>
+{%- endmacro %}
+
+{% macro brand() -%}
+  <span class="brand"><img src="{{ url_for('static', filename='mark.svg') }}" alt="">TACACS<span>+</span></span>
+{%- endmacro %}
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · TACACS+</title>
+  <link rel="icon" href="{{ url_for('static', filename='mark.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{{ 'console' if section else 'auth' }}">
+  {% if section %}
+    <header class="topbar">
+      <div class="wrap">
+        <a class="home" href="{{ url_for('tac_plus.configurations') }}">{{ brand() }}</a>
+        <nav aria-label="Main">
+          {% for key, label, endpoint in [
+            ('configurations', 'Configurations', 'tac_plus.configurations'),
+            ('users', 'Users', 'tac_plus.users'),
+            ('groups', 'Groups', 'tac_plus.groups'),
+            ('commands', 'Commands', 'tac_plus.commands'),
+            ('system', 'System', 'tac_plus.system'),
+            ('statistics', 'Statistics', 'tac_plus_statistics.statistics')
+          ] %}
+            <a href="{{ url_for(endpoint) }}"{% if section == key %} aria-current="page"{% endif %}>{{ label }}</a>
+          {% endfor %}
+        </nav>
+        <a class="logout" href="{{ url_for('auth.logout') }}">{{ icon('logout') }} Sign out</a>
+      </div>
+    </header>
+  {% endif %}
+  <main class="wrap {% block layout %}{% endblock %}">
+    {% if not section %}{{ brand() }}{% endif %}
+    <div class="{{ 'panel' if not section }}">
+      <div class="page-heading">
+        <h1>{{ title }}</h1>
+        {% block tools %}{% endblock %}
+      </div>
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

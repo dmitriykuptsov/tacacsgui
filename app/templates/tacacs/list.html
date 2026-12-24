@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% set section = entity ~ 's' %}
+{% set title = section|capitalize %}
+
+{% block tools %}
+  <a class="btn btn-primary" href="{{ url_for('tac_plus.add_' ~ entity) }}">{{ icon('plus') }} Add {{ entity }}</a>
+{% endblock %}
+
+{% block content %}
+  {% if status %}<div class="alert alert-info" role="status">{{ status }}</div>{% endif %}
+  <div class="panel">
+    {% if items %}
+      <table class="records">
+        <thead>
+          <tr>
+            <th scope="col">{{ 'Username' if entity == 'user' else 'Name' }}</th>
+            {% block columns %}{% endblock %}
+            <th scope="col" class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            <tr>
+              <th scope="row"><span class="record-name">{{ icon(entity) }} {{ item.name }}</span></th>
+              {% block cells scoped %}{% endblock %}
+              <td>
+                <div class="actions">
+                  {% block actions scoped %}{% endblock %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="empty">
+        {{ icon(entity) }}
+        <h2>No {{ section }} yet</h2>
+        {% block hint %}{% endblock %}
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

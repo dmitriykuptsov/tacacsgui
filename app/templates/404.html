@@ -1,7 +1,6 @@
-<html>
-	<head>
-	</head>
-	<body>
-		<h1>Oops... page was not found...</h1>
-	</body>
-</html>
+{% extends "base.html" %}
+{% set title = 'Page not found' %}
+
+{% block content %}
+  <a href="{{ url_for('tac_plus.configurations') }}">Return to TACACS+</a>
+{% endblock %}

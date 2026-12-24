@@ -1,29 +1,25 @@
-<html>
-  <head>
-    <title>TACACS+ configuration and monitoring utility</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
-  </head>
-  <body>
-    <div class="row">
-      <div class="col-sm"></div>
-      <div class="col-sm">
-        <h1 style="text-align: justify;">TACACS+ configuration</h1>
-        <form method="POST" action="." accept-charset="UTF-8">
-          <div class="form-group">
-            <label for="username">Username</label>
-            <input type="text" class="form-control" id="username" name="username" placeholder="Username">
-          </div>
-          <div class="form-group">
-            <label for="password">Password</label>
-            <input type="password" class="form-control" id="password" name="password" placeholder="Password">
-          </div>
-          {% if error %}
-            <div class="alert alert-danger" role="alert">{{error}}</div>
-          {% endif %}
-          <button type="submit" class="btn btn-primary form-control">Login</button>
-          <a href="/auth/reset_tacacs_password/">Want to reset your TACACS+ password? Click here</a>
-        </form>
+{% extends "base.html" %}
+{% set title = 'Sign in' %}
+
+{% block content %}
+  <p class="intro">Use your administrator account to continue.</p>
+  <form method="post" action=".">
+    <div class="form-group">
+      <label for="username">Username</label>
+      <div class="field-icon">
+        {{ icon('user') }}
+        <input class="form-control" id="username" name="username" autocomplete="username" placeholder="Enter your username">
       </div>
-      <div class="col-sm"></div>
     </div>
-</body>
+    <div class="form-group">
+      <label for="password">Password</label>
+      <div class="field-icon">
+        {{ icon('lock') }}
+        <input type="password" class="form-control" id="password" name="password" autocomplete="current-password" placeholder="Enter your password">
+      </div>
+    </div>
+    {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+    <button type="submit" class="btn btn-primary">Sign in {{ icon('arrow') }}</button>
+  </form>
+  <a class="auth-link" href="{{ url_for('auth.reset_tacacs_password') }}">{{ icon('key') }} Reset TACACS+ password</a>
+{% endblock %}
