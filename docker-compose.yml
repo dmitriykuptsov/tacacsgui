@@ -1,0 +1,29 @@
+services:
+  tacacsgui:
+    build: .
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 60s
+    ports:
+      - "${TACACSGUI_BIND:-127.0.0.1:8080}:8080"
+      - "${TACACS_BIND:-127.0.0.1:49}:49/tcp"
+    volumes:
+      - mysql:/var/lib/mysql
+      - deployment:/var/lib/tacacsgui
+      - configuration:/usr/local/etc
+      - logs:/var/log/tac_plus
+    tmpfs:
+      - /run
+      - /var/tmp:mode=1777
+    healthcheck:
+      test: ["CMD", "/opt/tacacsgui/deployment/healthcheck.sh"]
+      interval: 20s
+      timeout: 8s
+      start_period: 90s
+      retries: 3
+
+volumes:
+  mysql:
+  deployment:
+  configuration:
+  logs:

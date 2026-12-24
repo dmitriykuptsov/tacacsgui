@@ -1,5 +1,3 @@
-DROP DATABASE IF EXISTS tacacsgui;
-
 CREATE DATABASE tacacsgui;
 
 CREATE TABLE tacacsgui.auth_user(
@@ -143,38 +141,16 @@ CREATE TABLE tacacsgui.tac_plus_user_acls (
     	ON DELETE CASCADE	
 );
 
-INSERT INTO tacacsgui.auth_user(date_created, date_modified, username, password, salt) VALUES(NOW(), NOW(), "admin", SHA2(CONCAT("Jaiddaks", "CiWiWoat"), 256), "CiWiWoat");
+SET @admin_salt = COALESCE(@admin_salt, "CiWiWoat");
+INSERT INTO tacacsgui.auth_user(date_created, date_modified, username, password, salt)
+VALUES(NOW(), NOW(), "admin", SHA2(CONCAT(COALESCE(@admin_password, "Jaiddaks"), @admin_salt), 256), @admin_salt);
 
 INSERT INTO tacacsgui.tac_plus_system(date_created, date_modified) VALUES(NOW(), NOW());
 
-INSERT INTO tacacsgui.tac_plus_commands(date_created, \
-	date_modified, \
-	name, \
-	permit_regex,\
-	deny_regex, \
-	permit_message, \
-	deny_message) VALUES(NOW(), NOW(), "display", "\".*\"", "", "", "");
-
-INSERT INTO tacacsgui.tac_plus_commands(date_created, \
-	date_modified, \
-	name, \
-	permit_regex,\
-	deny_regex, \
-	permit_message, \
-	deny_message) VALUES(NOW(), NOW(), "show", "\".*\"", "", "", "");
-
-INSERT INTO tacacsgui.tac_plus_commands(date_created, \
-	date_modified, \
-	name, \
-	permit_regex,\
-	deny_regex, \
-	permit_message, \
-	deny_message) VALUES(NOW(), NOW(), "interface", "\".*\"", "", "", "");
-
-INSERT INTO tacacsgui.tac_plus_commands(date_created, \
-	date_modified, \
-	name, \
-	permit_regex,\
-	deny_regex, \
-	permit_message, \
-	deny_message) VALUES(NOW(), NOW(), "undo", "shutdown", "", "", "");
+INSERT INTO tacacsgui.tac_plus_commands
+    (date_created, date_modified, name, permit_regex, deny_regex, permit_message, deny_message)
+VALUES
+    (NOW(), NOW(), 'display', '".*"', '', '', ''),
+    (NOW(), NOW(), 'show', '".*"', '', '', ''),
+    (NOW(), NOW(), 'interface', '".*"', '', '', ''),
+    (NOW(), NOW(), 'undo', 'shutdown', '', '', '');
