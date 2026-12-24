@@ -131,6 +131,10 @@ class TacacsUser(Base):
 	name               = db.Column(db.String(128),  nullable=False)
 	password           = db.Column(db.String(128),  nullable=False)
 
+	# Load each group once, in assignment order, even on databases with duplicate links.
+	groups = db.relationship("Group", secondary="tac_plus_user_groups",
+		order_by="TacacsUserGroups.id", viewonly=True)
+
 
 class TacacsUserGroups(Base):
 

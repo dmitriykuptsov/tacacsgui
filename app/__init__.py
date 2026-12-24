@@ -48,7 +48,6 @@ from app.tacacs.models import ConfigurationGroups
 from app.tacacs.models import ConfigurationUsers
 from app.tacacs.models import Group
 from app.tacacs.models import GroupCommands
-from app.tacacs.models import TacacsUserGroups
 from app.tacacs.models import Command
 from app.tacacs.models import TacacsUser
 from app.tacacs.models import UserACL
@@ -106,12 +105,9 @@ def auto_deploy():
 		for configuration_user in configuration_users:
 			user = {
 				"user": configuration_user.user,
-				"groups": [],
+				"groups": configuration_user.user.groups,
 				"acls": []
 			}
-			user_groups = TacacsUserGroups.query.filter_by(user_id = configuration_user.user.id)
-			for user_group in user_groups:
-				user["groups"].append(user_group.group);
 			acls = UserACL.query.filter_by(user_id = configuration_user.user.id).all();
 			for acl in acls:
 				user["acls"].append(acl);

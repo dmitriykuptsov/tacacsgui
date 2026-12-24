@@ -333,23 +333,33 @@ def add_group_to_user():
 		return jsonify([]), 403;
 	#if request.args.get("csrf_token", None) != session["csrf_token"]:
 	#	return jsonify([]), 403;
-	user_groups = TacacsUserGroups()
-	user_groups.user_id = request.args.get("user_id", None)
-	user_groups.group_id = request.args.get("group_id", None)
-	db.session.add(user_groups)
-	db.session.commit();
-	return jsonify([]);
+	user_id = request.args.get("user_id", type=int)
+	group_id = request.args.get("group_id", type=int)
+	if user_id is None or group_id is None:
+		return jsonify([]), 400
+
+	# Serialize simultaneous adds for this user, including on existing MySQL volumes.
+	user = TacacsUser.query.filter_by(id=user_id).with_for_update().first()
+	if user is None or Group.query.filter_by(id=group_id).first() is None:
+		return jsonify([]), 404
+	if not TacacsUserGroups.query.filter_by(user_id=user_id, group_id=group_id).first():
+		db.session.add(TacacsUserGroups(user_id=user_id, group_id=group_id))
+	db.session.commit()
+	return jsonify([])
 
 @mod_tac_plus.route("/delete_group_from_user/", methods=["GET"])
 def delete_group_from_user():
 	if not session.get("user_id", None):
 		return redirect(url_for('auth.signin'))
-	user_group = TacacsUserGroups.query.filter_by(user_id=request.args.get("user_id", ""), \
-		group_id=request.args.get("group_id", "")).one();
-	if user_group:
-		db.session.delete(user_group);
-		db.session.commit();
-	return redirect(url_for('tac_plus.edit_user', user_id = request.args.get("user_id", "")))
+	user_id = request.args.get("user_id", type=int)
+	group_id = request.args.get("group_id", type=int)
+	if user_id is None or group_id is None:
+		return redirect(url_for('tac_plus.users'))
+
+	# Remove all copies of this membership. A repeated removal is a no-op.
+	TacacsUserGroups.query.filter_by(user_id=user_id, group_id=group_id).delete(synchronize_session=False)
+	db.session.commit()
+	return redirect(url_for('tac_plus.edit_user', user_id=user_id))
 
 @mod_tac_plus.route("/add_user/", methods=["GET", "POST"])
 def add_user():
@@ -426,21 +436,8 @@ def edit_user():
 	if request.method == "GET":
 		try:
 			user = TacacsUser.query.filter_by(id=request.args.get("user_id", "")).one();
-			user_groups = TacacsUserGroups.query.filter_by(user_id = user.id) \
-				.join(Group) \
-				.all()
-			
-			user_acls = UserACL.query.filter_by(user_id = request.args.get("user_id", "")).all()	
-			
-			acls = []
-			for acl in user_acls:
-				acls.append(acl)
-
-			groups = []
-			for user_group in user_groups:
-
-				groups.append(user_group.group);
-			return render_template("tacacs/edit_user.html", user=user, groups = groups, acls = acls)
+			acls = UserACL.query.filter_by(user_id=user.id).all()
+			return render_template("tacacs/edit_user.html", user=user, groups=user.groups, acls=acls)
 		except Exception as e:
 			logging.debug(e);
 			return redirect(url_for('tac_plus.users'))
@@ -639,12 +636,9 @@ def verify_configuration():
 	for configuration_user in configuration_users:
 		user = {
 			"user": configuration_user.user,
-			"groups": [],
+			"groups": configuration_user.user.groups,
 			"acls": []
 		}
-		user_groups = TacacsUserGroups.query.filter_by(user_id = configuration_user.user.id)
-		for user_group in user_groups:
-			user["groups"].append(user_group.group);
 		acls = UserACL.query.filter_by(user_id = configuration_user.user.id).all();
 		for acl in acls:
 			user["acls"].append(acl);
@@ -712,12 +706,9 @@ def deploy_configuration_route():
 	for configuration_user in configuration_users:
 		user = {
 			"user": configuration_user.user,
-			"groups": [],
+			"groups": configuration_user.user.groups,
 			"acls": []
 		}
-		user_groups = TacacsUserGroups.query.filter_by(user_id = configuration_user.user.id)
-		for user_group in user_groups:
-			user["groups"].append(user_group.group);
 		acls = UserACL.query.filter_by(user_id = configuration_user.user.id).all();
 		for acl in acls:
 			user["acls"].append(acl);

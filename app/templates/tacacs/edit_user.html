@@ -5,6 +5,7 @@
 {% block scripts %}
     <script src="{{ url_for('static', filename='js/jquery-3.6.0.min.js') }}"></script>
     <script>
+      const assignedGroups = new Set({{ groups|map(attribute='id')|list|tojson }});
       var groups_all = [];
       function select_group(group_id) {
         for (var i = 0; i < groups_all.length; i++) {
@@ -33,6 +34,7 @@
           group: $("#group").val()
         })
         .done(function(groups) {
+          groups = groups.filter(group => !assignedGroups.has(group.id));
           groups_all = groups;
           var html = "<table><thead><tr><th>Action</th><th>Group name</th></tr></thead><tbody>";
           if (!groups.length) {
